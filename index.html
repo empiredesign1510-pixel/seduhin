@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seduhin - Recipe book</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkTheme: '#0d3b75',
+                        lightTheme: '#f5f0e6',
+                        lightText: '#3b2f2f',
+                        darkText: '#ffffff'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        /* Tema Dasar - Light (Default) */
+        body { background-color: #white; color: #3b2f2f; }
+        .dotted-leader { border-bottom: 2px dotted rgba(59, 47, 47, 0.3); flex-grow: 1; margin: 0 15px; position: relative; top: -4px; transition: border-color 0.5s ease; }
+        .theme-border { border-color: rgba(59, 47, 47, 0.3); transition: border-color 0.5s ease; }
+        .theme-icon-bg { background-color: #3b2f2f; color: #f5f0e6; transition: all 0.5s ease; }
+        .coffee-bean { background-color: #d1bfae; box-shadow: inset -2px -2px 4px rgba(0,0,0,0.1), 2px 2px 5px rgba(0,0,0,0.05); }
+        .coffee-bean::after { background-color: #a38c77; }
+        
+        /* Tema Gelap - Dark (Night Mode) */
+        .dark body { background-color: #0d3b75; color: #black; }
+        .dark .dotted-leader { border-bottom: 2px dotted rgba(255, 255, 255, 0.3); }
+        .dark .theme-border { border-color: rgba(255, 255, 255, 0.3); }
+        .dark .theme-icon-bg { background-color: #ffffff; color: #0d3b75; }
+        .dark .coffee-bean { background-color: #3b2013; box-shadow: inset -2px -2px 4px rgba(0,0,0,0.6), 2px 2px 5px rgba(0,0,0,0.4); opacity: 0.8; }
+        .dark .coffee-bean::after { background-color: #1a0f08; }
+
+        .coffee-cup {
+            border-radius: 50%;
+            box-shadow: -10px 10px 25px rgba(0, 0, 0, 0.3), inset 0px 0px 10px rgba(0,0,0,0.1);
+            border: 4px solid #fff;
+            object-fit: cover;
+            transition: transform 0.5s ease, box-shadow 0.5s ease, border-color 0.5s ease;
+        }
+        .dark .coffee-cup { box-shadow: -10px 10px 25px rgba(0, 0, 0, 0.5), inset 0px 0px 10px rgba(0,0,0,0.2); border: 4px solid #f4f4f4; }
+        .coffee-cup:hover { transform: scale(1.05) rotate(5deg); }
+
+        .coffee-bean { position: absolute; width: 16px; height: 22px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; z-index: 0; transition: background-color 0.5s ease; }
+        .coffee-bean::after { content: ''; position: absolute; top: 10%; left: 45%; width: 2px; height: 80%; border-radius: 50%; transform: rotate(-10deg); }
+
+        /* Modal styling */
+        .glass-modal {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            color: #3b2f2f;
+        }
+        .dark .glass-modal { background: rgba(255, 255, 255, 0.98); color: #0d3b75; }
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Animasi Gelas X-Ray */
+        .xray-glass-container { width: 120px; height: 180px; margin: 0 auto; position: relative; perspective: 1000px; }
+        .xray-glass { width: 100%; height: 100%; border: 4px solid rgba(13, 59, 117, 0.2); border-top: none; border-radius: 5px 5px 20px 20px; position: relative; overflow: hidden; background: rgba(255, 255, 255, 0.5); box-shadow: inset 0 0 15px rgba(255,255,255,0.8); }
+        .xray-layer { position: absolute; bottom: 0; width: 100%; transition: height 1s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s ease; }
+        .layer-syrup { background-color: #d28c3b; z-index: 3; } 
+        .layer-milk { background-color: #fdfdfd; z-index: 2; border-top: 2px dashed rgba(0,0,0,0.05); }
+        .layer-espresso { background-color: #3d2314; z-index: 1; }
+        .layer-foam { background-color: #fff9f0; z-index: 0; opacity: 0.9; }
+        
+        .xray-label { position: absolute; right: -60px; font-size: 10px; font-weight: bold; color: #0d3b75; opacity: 0; transition: opacity 1s 0.5s ease; }
+        .show-xray .xray-label { opacity: 1; }
+        
+        /* Slider Styling Khusus */
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: #0d3b75; cursor: pointer; margin-top: -8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: transform 0.1s; }
+        input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #cbd5e1; border-radius: 2px; }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-500 selection:text-white dark">
+
+    <!-- Theme Toggle Switch -->
+    <div class="fixed top-6 right-6 md:top-8 md:right-8 z-40">
+        <button id="themeToggle" onclick="toggleTheme()" class="w-12 h-12 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 bg-white text-[#0d3b75] hover:scale-110">
+            <i class="fas fa-sun text-xl" id="themeIcon"></i>
+        </button>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-6 py-12 relative min-h-screen">
+        
+        <!-- Hiasan Biji Kopi Tersebar -->
+        <div class="coffee-bean top-40 right-[15%] rotate-45 hidden md:block"></div>
+        <div class="coffee-bean top-[20%] left-10 -rotate-12 hidden md:block"></div>
+        <div class="coffee-bean top-[45%] right-[5%] rotate-90 hidden md:block"></div>
+        <div class="coffee-bean top-[70%] left-[10%] rotate-45 hidden md:block"></div>
+        <div class="coffee-bean bottom-20 right-[20%] rotate-[120deg] hidden md:block"></div>
+
+        <!-- HEADER -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-20 relative z-10">
+            <div class="theme-border border rounded-full px-5 py-2 flex items-center space-x-3 mb-8 md:mb-0 backdrop-blur-sm">
+                <i class="fas fa-mug-hot text-lg"></i>
+                <span class="font-medium tracking-wider text-sm uppercase">Seduh.in</span>
+            </div>
+            <div class="text-left md:text-right">
+                <h1 class="text-5xl md:text-7xl font-serif font-bold leading-none tracking-tight mb-2">
+                    Buku Menu<br>Barista
+                </h1>
+                <p class="opacity-70 tracking-widest text-sm uppercase mt-4">Tersedia Puluhan Menu Ala Cafe</p>
+            </div>
+        </header>
+
+        <!-- KONTEN MENU UTAMA -->
+        <main class="space-y-28 relative z-10" id="menuContainer">
+            <!-- Data Menu Rendered Here -->
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="mt-32 text-center relative z-10 pb-10">
+            <div class="theme-border border rounded-full px-8 py-4 inline-block backdrop-blur-sm">
+                <p class="text-sm tracking-wide opacity-80">create by xdaniel04 | coffee connoisseur</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- MODAL POPUP RESEP -->
+    <div id="recipeModal" class="fixed inset-0 z-50 hidden opacity-0 transition-opacity duration-300 flex items-center justify-center px-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-md" onclick="closeModal()"></div>
+        
+        <div class="glass-modal w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl relative z-10 flex flex-col md:flex-row transform scale-95 transition-transform duration-300 overflow-hidden" id="modalContent">
+            
+            <button onclick="closeModal()" class="absolute top-4 right-4 bg-gray-100 text-[#0d3b75] w-10 h-10 rounded-full flex items-center justify-center hover:bg-gray-200 transition z-30 shadow-md">
+                <i class="fas fa-times text-lg"></i>
+            </button>
+             <!-- BAGIAN KIRI (VISUAL X-RAY / FOTO) -->
+            <div class="w-full md:w-2/5 bg-gray-50/50 p-8 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-gray-200 relative min-h-[250px]">
+                
+                <div class="absolute top-6 left-6 z-20">
+                    <button onclick="toggleVisualMode()" id="btnXray" class="bg-white border border-blue-200 text-[#0d3b75] px-4 py-2 rounded-full text-xs font-bold shadow-sm hover:shadow-md transition uppercase tracking-widest flex items-center">
+                        <i class="fas fa-search-plus mr-2"></i> Mode X-Ray
+                    </button>
+                </div>
+
+                <img id="modalImage" src="" alt="Kopi" class="w-48 h-48 rounded-full shadow-lg object-cover border-4 border-white transition-opacity duration-500">
+                
+                <div id="xrayContainer" class="xray-glass-container hidden opacity-0 transition-opacity duration-500 mt-8">
+                    <div class="xray-glass" id="xrayGlass"></div>
+                </div>
+            </div>
+
+            <!-- BAGIAN KANAN (KONTEN & TWEAK) -->
+            <div class="w-full md:w-3/5 p-6 md:p-8 overflow-y-auto hide-scroll flex flex-col">
+                <div class="mb-6">
+                    <span id="modalCategory" class="text-xs font-bold uppercase tracking-widest text-white bg-[#0d3b75] px-3 py-1 rounded-full mb-3 inline-block shadow-sm"></span>
+                    <h2 id="modalTitle" class="text-3xl md:text-4xl font-serif font-bold mb-1 text-[#0d3b75]"></h2>
+                    <p id="modalDesc" class="text-gray-600 italic text-sm leading-relaxed mb-4">"</p>
+                </div>
+
+                <!-- PANEL TWEAK YOUR BREW -->
+                <div class="bg-blue-50/80 rounded-2xl p-5 mb-6 border border-blue-100 shadow-inner">
+                    <h3 class="text-sm font-bold uppercase tracking-widest mb-4 flex items-center text-[#0d3b75]">
+                        <i class="fas fa-sliders-h mr-2 text-blue-500"></i> Tweak Your Brew
+                    </h3>
+                    
+                    <div class="space-y-5">
+                        <!-- Slider Kemanisan -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-gray-500 mb-2">
+                                <span>Lebih Pahit</span>
+                                <span class="text-[#0d3b75]" id="sweetLabel">Normal (100%)</span>
+                                <span>Lebih Manis</span>
+                            </div>
+                            <input type="range" id="sweetSlider" min="0" max="2" step="0.5" value="1" oninput="updateBrew()">
+                        </div>
+
+                        <!-- Slider Kekuatan -->
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-gray-500 mb-2">
+                                <span>Mild (-1 Shot)</span>
+                                <span class="text-[#0d3b75]" id="strengthLabel">Normal (Sesuai Resep)</span>
+                                <span>Strong (+1 Shot)</span>
+                            </div>
+                            <input type="range" id="strengthSlider" min="-1" max="1" step="1" value="0" oninput="updateBrew()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAKARAN DINAMIS -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-serif font-bold mb-3 flex items-center text-[#0d3b75]">
+                        <i class="fas fa-balance-scale-right mr-2 text-blue-400"></i> Takaran
+                    </h3>
+                    <ul id="modalIngredients" class="space-y-2 text-sm md:text-base text-gray-700 bg-white p-4 rounded-xl border border-gray-100 shadow-sm"></ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-serif font-bold mb-3 flex items-center text-[#0d3b75]">
+                        <i class="fas fa-blender mr-2 text-blue-400"></i> Langkah
+                    </h3>
+                    <ol id="modalInstructions" class="list-decimal list-outside ml-4 space-y-2 text-sm text-gray-700"></ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATABASE 30 RESEP LENGKAP DENGAN KONFIGURASI X-RAY & TWEAK
+        const menuData = [
+            {
+                categoryTitle: "Classic Espresso & Lattes.", layout: "left", image: "https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=400&h=400&q=80",
+                items: [
+                    { id: 1, name: "Caffè Latte Klasik", style: "Italian", icon: "star", desc: "Kopi susu klasik dengan proporsi susu banyak.", 
+                      baseShot: 1, baseSweet: 0, sweetName: "Gula Cair", hasSyrup: false, xray: {syrup:0, espresso:15, milk:75, foam:10},
+                      ingredients: ["Espresso: {shot} shot ({ml}ml)", "Susu Segar (Steamed): 200ml", "Foam Susu: Tipis", "{sweet}"], 
+                      instructions: ["Ekstrak espresso ke cangkir.", "Steam susu (60°C).", "Tuang susu perlahan."] },
+                    { id: 2, name: "Cappuccino", style: "Italian", icon: "star", desc: "Keseimbangan sempurna espresso, susu, dan busa tebal.", 
+                      baseShot: 1, baseSweet: 0, sweetName: "Gula Cair", hasSyrup: false, xray: {syrup:0, milk:45, espresso:15, foam:40},
+                      ingredients: ["Espresso: {shot} shot ({ml}ml)", "Susu Segar: 100ml", "Busa Susu (Foam): Tebal (100ml)", "Cokelat Bubuk: Taburan", "{sweet}"], 
+                      instructions: ["Ekstrak espresso.", "Steam susu masukkan banyak udara.", "Tuang susu dan sendokkan busa tebal."] },
+                    { id: 3, name: "Flat White", style: "Aussie Style", icon: "", desc: "Kopi kuat dengan tekstur susu sehalus sutra.", 
+                      baseShot: 2, baseSweet: 0, sweetName: "Gula Cair", hasSyrup: false, xray: {syrup:0, milk:70, espresso:25, foam:5},
+                      ingredients: ["Ristretto/Espresso: {shot} shot ({ml}ml)", "Susu Segar: 150ml", "{sweet}"], 
+                      instructions: ["Ekstrak double ristretto.", "Steam susu menjadi microfoam tipis mengkilap.", "Tuang susu mencampur sempurna."] },
+                    { id: 4, name: "Caramel Macchiato", style: "S-Bucks", icon: "", desc: "Susu vanilla berlapis espresso dan karamel.", 
+                      baseShot: 2, baseSweet: 20, sweetName: "Sirup Vanilla", hasSyrup: true, xray: {syrup:10, milk:60, espresso:20, foam:10},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Susu Segar: 200ml", "Espresso: {shot} shot ({ml}ml)", "Saus Karamel: Drizzle"], 
+                      instructions: ["Tuang sirup di dasar.", "Tambahkan susu segar.", "Tuangkan espresso agar mengambang.", "Hias dengan saus karamel."] },
+                    { id: 5, name: "Cortado", style: "Spanish", icon: "", desc: "Espresso yang dipotong dengan jumlah susu hangat sama rata.", 
+                      baseShot: 2, baseSweet: 0, sweetName: "Gula Cair", hasSyrup: false, xray: {syrup:0, milk:50, espresso:40, foam:10},
+                      ingredients: ["Espresso: {shot} shot ({ml}ml)", "Susu Hangat (Tanpa foam): {ml}ml", "{sweet}"], 
+                      instructions: ["Ekstrak espresso ke gelas kecil.", "Tuang susu hangat tanpa buih hingga penuh."] }
+                ]
+            },
+            {
+                categoryTitle: "Signature & Flavored Lattes.", layout: "right", image: "https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=400&h=400&q=80",
+                items: [
+                    { id: 26, name: "Butterscotch Sea Salt", style: "Fore Style", icon: "star", desc: "Kopi creamy dengan butterscotch dan garam laut.", 
+                      baseShot: 1, baseSweet: 20, sweetName: "Saus Butterscotch", hasSyrup: true, xray: {syrup:15, milk:65, espresso:15, foam:5},
+                      ingredients: ["Espresso: {shot} shot ({ml}ml)", "{sweet_name}: {sweet_ml}ml", "Susu Segar/Oat: 150ml", "Garam Laut: 1/4 sdt", "Es Batu: Penuh"], 
+                      instructions: ["Aduk espresso, butterscotch, dan garam.", "Isi gelas dengan es dan susu.", "Tuang campuran kopi di atasnya."] },
+                    { id: 6, name: "Vanilla Bean Latte", style: "Sweet", icon: "", desc: "Latte lembut dengan pasta vanilla bean asli.", 
+                      baseShot: 1, baseSweet: 15, sweetName: "Pasta Vanilla Bean", hasSyrup: true, xray: {syrup:10, milk:70, espresso:15, foam:5},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Espresso: {shot} shot ({ml}ml)", "Susu Segar: 180ml"], 
+                      instructions: ["Tuang vanilla bean di dasar.", "Seduh espresso dan aduk.", "Tuangkan susu panas."] },
+                    { id: 7, name: "Tiramisu Latte", style: "Dessert", icon: "", desc: "Rasa kue tiramisu dengan krim mascarpone.", 
+                      baseShot: 2, baseSweet: 15, sweetName: "Sirup Tiramisu", hasSyrup: true, xray: {syrup:10, milk:55, espresso:20, foam:15},
+                      ingredients: ["Espresso: {shot} shot ({ml}ml)", "{sweet_name}: {sweet_ml}ml", "Susu Segar: 150ml", "Krim Mascarpone: 2 sdm", "Bubuk Kakao"], 
+                      instructions: ["Aduk espresso dengan sirup tiramisu.", "Tuang susu panas.", "Sendokkan krim dan taburi kakao."] },
+                    { id: 8, name: "Cinnamon Dolce Latte", style: "Spiced", icon: "star", desc: "Manisnya gula merah dan kayu manis.", 
+                      baseShot: 2, baseSweet: 20, sweetName: "Sirup Cinnamon Dolce", hasSyrup: true, xray: {syrup:10, milk:60, espresso:20, foam:10},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Espresso: {shot} shot ({ml}ml)", "Susu Segar: 180ml", "Whipped Cream: Topping"], 
+                      instructions: ["Aduk sirup dengan espresso.", "Tambahkan susu steamed.", "Hias dengan krim dan kayu manis."] },
+                    { id: 9, name: "Hazelnut Praline Latte", style: "Nutty", icon: "", desc: "Rasa gurih khas kacang hazelnut panggang.", 
+                      baseShot: 2, baseSweet: 20, sweetName: "Sirup Hazelnut", hasSyrup: true, xray: {syrup:10, milk:60, espresso:20, foam:10},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Espresso: {shot} shot ({ml}ml)", "Susu Segar: 180ml", "Kacang Tumbuk"], 
+                      instructions: ["Tuang sirup ke cangkir.", "Masukkan espresso dan aduk.", "Tuang susu dan taburi kacang."] },
+                    { id: 10, name: "Pistachio Rose Latte", style: "Floral", icon: "", desc: "Eksotis antara gurih pistachio dan kelopak mawar.", 
+                      baseShot: 1, baseSweet: 20, sweetName: "Saus Pistachio", hasSyrup: true, xray: {syrup:15, milk:65, espresso:15, foam:5},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Air Mawar (Edible): 2 tetes", "Espresso: {shot} shot ({ml}ml)", "Susu Segar: 180ml"], 
+                      instructions: ["Campur saus dan air mawar.", "Seduh espresso dan aduk.", "Tuang susu panas."] },
+                    { id: 11, name: "Lavender Honey Latte", style: "Calming", icon: "", desc: "Penenang jiwa dengan wangi bunga lavender dan madu.", 
+                      baseShot: 1, baseSweet: 15, sweetName: "Madu & Sirup Lavender", hasSyrup: true, xray: {syrup:10, milk:70, espresso:15, foam:5},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Espresso: {shot} shot ({ml}ml)", "Susu Segar: 180ml"], 
+                      instructions: ["Aduk madu/sirup dengan espresso.", "Steam susu dan tuang.", "Beri hiasan tangkai lavender."] },
+                    { id: 12, name: "Spanish Latte", style: "Sweet", icon: "", desc: "Kental dan legit menggunakan paduan susu kental manis.", 
+                      baseShot: 2, baseSweet: 30, sweetName: "Susu Kental Manis", hasSyrup: true, xray: {syrup:20, milk:55, espresso:20, foam:5},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Susu Segar: 150ml", "Espresso: {shot} shot ({ml}ml)"], 
+                      instructions: ["Tuangkan SKM ke dasar.", "Tuang susu segar.", "Tuangkan espresso dan aduk."] },
+                    { id: 13, name: "Toffee Nut Latte", style: "Holiday", icon: "star", desc: "Aroma karamel gosong dan kacang toffee panggang.", 
+                      baseShot: 2, baseSweet: 30, sweetName: "Sirup Toffee Nut", hasSyrup: true, xray: {syrup:15, milk:60, espresso:15, foam:10},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Espresso: {shot} shot ({ml}ml)", "Susu Segar: 200ml"], 
+                      instructions: ["Campurkan sirup dan espresso.", "Tambahkan susu steamed.", "Taburi gula palem."] }
+                ]
+            },
+            {
+                categoryTitle: "Cold Brew & Iced Series.", layout: "left", image: "https://images.unsplash.com/photo-1541167760496-1628856ab772?auto=format&fit=crop&w=400&h=400&q=80",
+                items: [
+                    { id: 14, name: "Brown Sugar Shaken", style: "Trendy", icon: "star", desc: "Espresso dikocok dengan brown sugar disiram oatmilk.", 
+                      baseShot: 3, baseSweet: 30, sweetName: "Sirup Brown Sugar", hasSyrup: true, xray: {syrup:15, milk:20, espresso:35, foam:30},
+                      ingredients: ["Espresso Blonde: {shot} shot ({ml}ml)", "{sweet_name}: {sweet_ml}ml", "Bubuk Kayu Manis: Sejumput", "Oatmilk: 120ml", "Es Batu: 1 cup"], 
+                      instructions: ["Masukkan espresso, brown sugar, kayu manis, es ke shaker.", "Kocok kuat 15 detik.", "Tuang ke gelas.", "Tuang Oatmilk di atasnya."] },
+                    { id: 15, name: "Vanilla Sweet Cream CB", style: "S-Bucks", icon: "", desc: "Kopi ekstraksi dingin dengan awan krim vanilla.", 
+                      baseShot: 2, baseSweet: 25, sweetName: "Sirup Vanilla (Total)", hasSyrup: true, xray: {syrup:10, milk:20, espresso:60, foam:10},
+                      ingredients: ["Cold Brew Konsentrat: {shot} porsi ({ml}ml)", "Air Dingin: 50ml", "{sweet_name}: {sweet_ml}ml", "Heavy Cream: 30ml"], 
+                      instructions: ["Buat Sweet Cream dari heavy cream & sebagian sirup.", "Tuang kopi, air, sisa sirup ke gelas es.", "Siram perlahan Sweet Cream."] },
+                    { id: 16, name: "Salted Caramel Cold Brew", style: "Dunkin'", icon: "", desc: "Asin gurih garam laut memotong manisnya karamel.", 
+                     baseShot: 2, baseSweet: 20, sweetName: "Sirup Karamel", hasSyrup: true, xray: {syrup:10, milk:10, espresso:70, foam:10},
+                      ingredients: ["Cold Brew: {shot} porsi ({ml}ml)", "{sweet_name}: {sweet_ml}ml", "Susu/Krimer: 30ml", "Garam Laut: Sejumput"], 
+                      instructions: ["Larutkan karamel dan garam laut.", "Tuang ke gelas berisi es dan cold brew.", "Tambahkan krimer."] },
+                    { id: 17, name: "Oatmilk Matcha Espresso", style: "Dirty Matcha", icon: "", desc: "Visual memukau: Matcha, Susu Oat, dan Espresso.", 
+                      baseShot: 1, baseSweet: 15, sweetName: "Sirup Gula", hasSyrup: true, xray: {syrup:10, milk:45, espresso:15, foam:30},
+                      ingredients: ["Bubuk Matcha: 1 sdt + Air 30ml", "Susu Oat: 150ml", "Espresso: {shot} shot ({ml}ml)", "{sweet_name}: {sweet_ml}ml"], 
+                      instructions: ["Kocok matcha dan gula hingga berbusa.", "Tuang matcha ke gelas es.", "Tuang susu oat.", "Tuang espresso paling atas."] },
+                    { id: 18, name: "Dirty Chai Latte", style: "Spiced", icon: "", desc: "Teh rempah Chai India dicampur kafein espresso.", 
+                      baseShot: 1, baseSweet: 30, sweetName: "Chai Concentrate", hasSyrup: true, xray: {syrup:20, milk:50, espresso:15, foam:15},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Espresso: {shot} shot ({ml}ml)", "Susu Segar: 150ml", "Es Batu: Penuh"], 
+                      instructions: ["Tuang Chai concentrate ke gelas.", "Tambahkan es dan susu.", "Menuangkan shot espresso ke atasnya."] },
+                    { id: 19, name: "Iced Blonde Vanilla Latte", style: "Light", icon: "star", desc: "Kopi susu es ringan berkat biji kopi light roast.", 
+                      baseShot: 2, baseSweet: 30, sweetName: "Sirup Vanilla", hasSyrup: true, xray: {syrup:15, milk:60, espresso:20, foam:5},
+                      ingredients: ["Espresso Blonde: {shot} shot ({ml}ml)", "{sweet_name}: {sweet_ml}ml", "Susu Segar: 180ml", "Es Batu: Penuh"], 
+                      instructions: ["Tuang sirup vanilla di dasar.", "Penuhi es dan susu.", "Tuang perlahan espresso."] }
+                ]
+            },
+            {
+                categoryTitle: "Frappe & Blended.", layout: "right", image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=400&h=400&q=80",
+                items: [
+                    { id: 20, name: "Mocha Frappuccino", style: "Blended", icon: "star", desc: "Campuran kopi, susu, dan cokelat diblender.", 
+                      baseShot: 1, baseSweet: 30, sweetName: "Saus Cokelat", hasSyrup: true, xray: {syrup:15, milk:60, espresso:10, foam:15},
+                      ingredients: ["Espresso/Kopi Instan: {shot} shot ({ml}ml)", "Susu Segar: 100ml", "{sweet_name}: {sweet_ml}ml", "Es Batu: 1.5 cup", "Whipped Cream"], 
+                      instructions: ["Masukkan kopi, susu, saus, es ke blender.", "Blender hingga halus.", "Beri topping krim."] },
+                    { id: 21, name: "Caramel Frappuccino", style: "Blended", icon: "", desc: "Minuman blend es super manis dengan ledakan karamel.", 
+                      baseShot: 1, baseSweet: 30, sweetName: "Sirup Karamel", hasSyrup: true, xray: {syrup:20, milk:55, espresso:10, foam:15},
+                      ingredients: ["Espresso: {shot} shot ({ml}ml)", "Susu Segar: 100ml", "{sweet_name}: {sweet_ml}ml", "Es Batu: 1.5 cup"], 
+                      instructions: ["Olesi dinding gelas dengan karamel.", "Blender sisa bahan hingga halus.", "Tuang ke gelas."] },
+                    { id: 22, name: "Biscoff Latte", style: "Blended/Iced", icon: "", desc: "Gurih dan manisnya biskuit Lotus Biscoff.", 
+                      baseShot: 2, baseSweet: 25, sweetName: "Selai Biscoff", hasSyrup: true, xray: {syrup:15, milk:60, espresso:20, foam:5},
+                      ingredients: ["{sweet_name}: {sweet_ml}gr", "Espresso: {shot} shot ({ml}ml)", "Susu Segar: 180ml", "Remahan Biskuit"], 
+                      instructions: ["Cairkan selai biscoff dengan espresso panas.", "Tambahkan susu (dan es).", "Taburi remahan biskuit."] },
+                    { id: 23, name: "Affogato al Caffè", style: "Dessert", icon: "star", desc: "Espresso pekat panas disiram ke atas es krim.", 
+                      baseShot: 2, baseSweet: 0, sweetName: "Gula Cair", hasSyrup: false, xray: {syrup:0, milk:60, espresso:40, foam:0},
+                      ingredients: ["Es Krim Vanilla: 2 scoop", "Espresso Panas: {shot} shot ({ml}ml)", "{sweet}"], 
+                      instructions: ["Taruh es krim di mangkuk.", "Tuangkan espresso mendadak sebelum dimakan."] },
+                    { id: 24, name: "Frostino Mocha", style: "Costa", icon: "", desc: "Blend es pekat dengan cokelat belgia premium.", 
+                      baseShot: 1, baseSweet: 40, sweetName: "Saus Dark Choco", hasSyrup: true, xray: {syrup:20, milk:55, espresso:10, foam:15},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Susu Segar: 100ml", "Espresso Ristretto: {shot} shot ({ml}ml)", "Es Batu: 1.5 cup"], 
+                      instructions: ["Blender semua bahan kecuali sebagian saus.", "Hias gelas dengan sisa saus.", "Tuangkan blenderan."] },
+                    { id: 25, name: "Toasted Almond Latte", style: "Nutty", icon: "", desc: "Rasa kacang almond panggang earthy dengan espresso.", 
+                      baseShot: 2, baseSweet: 20, sweetName: "Sirup Almond", hasSyrup: true, xray: {syrup:10, milk:60, espresso:20, foam:10},
+                      ingredients: ["{sweet_name}: {sweet_ml}ml", "Espresso: {shot} shot ({ml}ml)", "Susu Segar: 180ml"], 
+                      instructions: ["Aduk sirup dengan espresso.", "Tuangkan susu steamed dengan foam tebal."] }
+                ]
+            },
+            {
+                categoryTitle: "Local Pride.", layout: "left", image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=400&h=400&q=80",
+                items: [
+                    { id: 27, name: "Kopi Susu Tetangga", style: "Tuku Style", icon: "star", desc: "Pelopor kopi susu gula aren kekinian.", 
+                      baseShot: 1, baseSweet: 25, sweetName: "Gula Aren Cair", hasSyrup: true, xray: {syrup:20, milk:60, espresso:20, foam:0},
+                      ingredients: ["Espresso: {shot} shot ({ml}ml)", "{sweet_name}: {sweet_ml}ml", "Krimer Bubuk: 15gr", "Susu Segar: 100ml", "Es Batu: Penuh"], 
+                      instructions: ["Cairkan krimer di espresso.", "Tuang gula aren di dasar.", "Penuhi es.", "Tuangkan susu dan espresso di atas."] },
+                    { id: 28, name: "Kopi Kenangan Mantan", style: "Kenangan Style", icon: "star", desc: "Rasa kopi susu gula aren yang lebih nendang.", 
+                      baseShot: 2, baseSweet: 30, sweetName: "Gula Aren Pekat", hasSyrup: true, xray: {syrup:20, milk:50, espresso:30, foam:0},
+                      ingredients: ["Espresso (Blend): {shot} shot ({ml}ml)", "{sweet_name}: {sweet_ml}ml", "Susu Evaporasi: 20ml", "Susu Segar: 80ml"], 
+                      instructions: ["Tuang aren di dasar gelas.", "Masukkan es batu.", "Campur susu segar & evaporasi, tuang.", "Tuang espresso."] },
+                    { id: 29, name: "Aren Latte", style: "Tomoro Style", icon: "", desc: "Kopi aren modern dengan 100% Arabica yang smooth.", 
+                      baseShot: 1.5, baseSweet: 20, sweetName: "Sirup Gula Aren", hasSyrup: true, xray: {syrup:15, milk:60, espresso:25, foam:0},
+                      ingredients: ["Espresso Arabica: {shot} shot ({ml}ml)", "{sweet_name}: {sweet_ml}ml", "Susu Segar/Oat: 120ml", "Es Batu: Penuh"], 
+                      instructions: ["Campur rata espresso dengan aren.", "Isi gelas dengan es dan susu.", "Tuang campuran kopi aren."] },
+                    { id: 30, name: "Kopi Baper", style: "Point Style", icon: "", desc: "Kopi susu minimarket, segar, manis, praktis.", 
+                      baseShot: 2, baseSweet: 30, sweetName: "Susu Kental Manis", hasSyrup: true, xray: {syrup:20, milk:30, espresso:50, foam:0},
+                      ingredients: ["Cold Brew/Kopi Hitam: {shot} porsi ({ml}ml)", "{sweet_name}: {sweet_ml}ml", "Susu Segar: 50ml", "Es Batu: 1 cup"], 
+                      instructions: ["Aduk SKM dengan susu segar.", "Siapkan es di gelas.", "Tuang campuran susu.", "Tuang kopi hitam di atasnya."] }
+                ]
+            }
+        ];
+
+        // LOGIKA THEME (DARK / LIGHT MODE)
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            body.classList.toggle('dark');
+            if (body.classList.contains('dark')) {
+                icon.classList.remove('fa-moon'); icon.classList.add('fa-sun'); 
+            } else {
+                icon.classList.remove('fa-sun'); icon.classList.add('fa-moon'); 
+            }
+        }
+
+        // Render UI Menu Utama
+        function renderMenu() {
+            const container = document.getElementById('menuContainer');
+            let html = '';
+
+            menuData.forEach((cat) => {
+                const isLeft = cat.layout === "left";
+                html += `<div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">`;
+
+                let textContent = `<div class="${!isLeft ? 'md:order-2' : ''} flex flex-col"><h2 class="text-3xl md:text-4xl font-serif font-bold mb-6 tracking-wide">${cat.categoryTitle}</h2><ul class="space-y-4 w-full">`;
+                
+                cat.items.forEach(item => {
+                    const iconHtml = item.icon === "star" ? `<div class="theme-icon-bg w-5 h-5 rounded-full flex items-center justify-center ml-3 shrink-0 shadow-md"><i class="fas fa-star text-[10px]"></i></div>` : '';
+                    textContent += `
+                            <li class="flex items-center cursor-pointer group w-full" onclick="openModal(${item.id})">
+                                <span class="font-serif text-lg md:text-xl font-medium tracking-wide transition-transform group-hover:translate-x-2 duration-300 whitespace-nowrap">${item.name}</span>
+                                ${iconHtml}
+                                <div class="dotted-leader"></div>
+                                <span class="font-sans text-xs font-bold uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-black/10 dark:bg-white/10 px-2 py-1 rounded hidden sm:block">Tweak</span>
+                            </li>
+                    `;
+                });
+                textContent += `</ul></div>`;
+
+                let imageContent = `<div class="flex justify-center ${isLeft ? 'md:justify-end' : 'md:justify-start'} ${!isLeft ? 'md:order-1' : ''} pt-4 md:pt-0"><img src="${cat.image}" class="w-56 h-56 md:w-64 md:h-64 coffee-cup"></div>`;
+
+                html += textContent + imageContent + `</div>`;
+            });
+            container.innerHTML = html;
+        }
+        // VARIABEL GLOBAL MODAL & TWEAK
+        let currentRecipe = null;
+        let isXrayMode = false;
+
+        function getRecipeById(id) {
+            for (let cat of menuData) {
+                const found = cat.items.find(i => i.id === id);
+                if (found) return { recipe: found, category: cat.categoryTitle, image: cat.image };
+            }
+            return null;
+        }
+
+        const modal = document.getElementById('recipeModal');
+        const modalContent = document.getElementById('modalContent');
+
+        function openModal(id) {
+            const data = getRecipeById(id);
+            if (!data) return;
+            currentRecipe = data.recipe;
+
+            document.getElementById('modalCategory').innerText = data.category.replace('.', '');
+            document.getElementById('modalTitle').innerText = currentRecipe.name;
+            document.getElementById('modalDesc').innerText = `"${currentRecipe.desc}"`;
+            document.getElementById('modalImage').src = data.image;
+
+            // Reset Sliders
+            document.getElementById('sweetSlider').value = 1;
+            document.getElementById('strengthSlider').value = 0;
+            
+            // Reset Visual
+            isXrayMode = false;
+            document.getElementById('btnXray').innerHTML = '<i class="fas fa-search-plus mr-2"></i> Mode X-Ray';
+            document.getElementById('modalImage').classList.remove('hidden', 'opacity-0');
+            document.getElementById('xrayContainer').classList.add('hidden', 'opacity-0');
+            document.getElementById('xrayContainer').classList.remove('show-xray');
+
+            updateBrew(); // Kalkulasi resep
+
+            // Render Instruksi
+            document.getElementById('modalInstructions').innerHTML = currentRecipe.instructions.map(i => 
+                `<li class="mb-2 leading-relaxed"><span class="font-medium">${i}</span></li>`
+            ).join('');
+
+            modal.classList.remove('hidden');
+            setTimeout(() => { modal.classList.remove('opacity-0'); modalContent.classList.remove('scale-95'); modalContent.classList.add('scale-100'); }, 10);
+            document.body.style.overflow = 'hidden';
+        }
+
+        // LOGIKA TWEAK YOUR BREW
+        function updateBrew() {
+            if (!currentRecipe) return;
+
+            const sweetVal = parseFloat(document.getElementById('sweetSlider').value);
+            const strengthVal = parseInt(document.getElementById('strengthSlider').value);
+
+            // 1. Kekuatan (Espresso/Base)
+            let finalShot = currentRecipe.baseShot + strengthVal;
+            if (finalShot < 0.5) finalShot = 0.5; // Batas minimal setengah shot
+            const finalMl = finalShot * 30;
+
+            let strengthText = "Normal";
+            if (strengthVal === -1) strengthText = "Mild (-1 Shot)";
+            if (strengthVal === 1) strengthText = "Strong (+1 Shot)";
+            if (currentRecipe.baseShot <= 1 && strengthVal === -1) strengthText = "Normal (Min)";
+            document.getElementById('strengthLabel').innerText = strengthText;
+
+            // 2. Kemanisan
+            let finalSweetMl = currentRecipe.baseSweet * sweetVal;
+            let sweetText = "Normal (100%)";
+            if (sweetVal === 0) sweetText = "No Sugar (0%)";
+            if (sweetVal === 0.5) sweetText = "Less Sweet (50%)";
+            if (sweetVal === 1.5) sweetText = "Lebih Manis (150%)";
+            if (sweetVal === 2) sweetText = "Extra Sweet (200%)";
+            document.getElementById('sweetLabel').innerText = sweetText;
+
+            // 3. Render HTML
+            let ingredientsHTML = '';
+            currentRecipe.ingredients.forEach(ing => {
+                let text = ing.replace('{shot}', finalShot).replace('{ml}', finalMl);
+                
+                if (currentRecipe.hasSyrup) {
+                    text = text.replace('{sweet_name}', currentRecipe.sweetName).replace('{sweet_ml}', finalSweetMl);
+                    // Sembunyikan kalau 0
+                    if (sweetVal === 0 && text.includes(currentRecipe.sweetName)) text = "";
+                } else {
+                    if (ing === "{sweet}") {
+                        if (sweetVal > 0) text = `${currentRecipe.sweetName}: ${15 * sweetVal}ml (Tweak)`;
+                        else text = ""; 
+                    }
+                }
+
+                if (text !== "") {
+                    ingredientsHTML += `<li class="flex items-start"><i class="fas fa-check-circle text-blue-500 mt-1 mr-3 text-xs md:text-sm"></i> <span class="font-medium">${text}</span></li>`;
+                }
+            });
+
+            document.getElementById('modalIngredients').innerHTML = ingredientsHTML;
+
+            // Update X-Ray
+            if (isXrayMode) buildXray(sweetVal, strengthVal);
+        }
+
+        // LOGIKA MODE X-RAY
+        function toggleVisualMode() {
+            isXrayMode = !isXrayMode;
+            const img = document.getElementById('modalImage');
+            const xray = document.getElementById('xrayContainer');
+            const btn = document.getElementById('btnXray');
+
+            if (isXrayMode) {
+                btn.innerHTML = '<i class="fas fa-camera mr-2"></i> Mode Foto';
+                img.classList.add('opacity-0');
+                setTimeout(() => {
+                    img.classList.add('hidden');
+                    xray.classList.remove('hidden');
+                    buildXray(parseFloat(document.getElementById('sweetSlider').value), parseInt(document.getElementById('strengthSlider').value));
+                    setTimeout(() => { xray.classList.remove('opacity-0'); xray.classList.add('show-xray'); }, 50);
+                }, 300);
+            } else {
+                btn.innerHTML = '<i class="fas fa-search-plus mr-2"></i> Mode X-Ray';
+                xray.classList.remove('show-xray');
+                xray.classList.add('opacity-0');
+                setTimeout(() => {
+                    xray.classList.add('hidden');
+                    img.classList.remove('hidden');
+                    setTimeout(() => img.classList.remove('opacity-0'), 50);
+                }, 300);
+            }
+        }
+
+        function buildXray(sweetMultiplier, strengthAdd) {
+            if (!currentRecipe || !currentRecipe.xray) return;
+            const xrayData = currentRecipe.xray;
+            
+            let sHeight = xrayData.syrup * sweetMultiplier;
+            let eHeight = xrayData.espresso + (strengthAdd * 10);
+            let mHeight = xrayData.milk;
+            let fHeight = xrayData.foam;
+
+            if (eHeight < 5) eHeight = 5;
+            if (!currentRecipe.hasSyrup && sweetMultiplier > 0) sHeight = 10 * sweetMultiplier;
+
+            const total = sHeight + eHeight + mHeight + fHeight;
+            const factor = 100 / total;
+
+            const finalS = sHeight * factor;
+            const finalM = mHeight * factor;
+            const finalE = eHeight * factor;
+            const finalF = fHeight * factor;
+
+            let html = '';
+            let currentBottom = 0;
+
+            if (finalS > 0) {
+                html += `<div class="xray-layer layer-syrup" style="height: ${finalS}%; bottom: 0;"><span class="xray-label" style="top:50%; transform:translateY(-50%)">Sirup</span></div>`;
+                currentBottom += finalS;
+            }
+            html += `<div class="xray-layer layer-milk" style="height: ${finalM}%; bottom: ${currentBottom}%;"><span class="xray-label" style="top:50%; transform:translateY(-50%)">Susu/Air</span></div>`;
+            currentBottom += finalM;
+
+            html += `<div class="xray-layer layer-espresso" style="height: ${finalE}%; bottom: ${currentBottom}%;"><span class="xray-label" style="top:50%; transform:translateY(-50%)">Kopi</span></div>`;
+            currentBottom += finalE;
+
+            if (finalF > 0) {
+                html += `<div class="xray-layer layer-foam" style="height: ${finalF}%; bottom: ${currentBottom}%;"><span class="xray-label" style="top:50%; transform:translateY(-50%)">Busa/Topping</span></div>`;
+            }
+
+            document.getElementById('xrayGlass').innerHTML = html;
+        }
+
+        function closeModal() {
+            modal.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => { modal.classList.add('hidden'); document.body.style.overflow = 'auto'; }, 300);
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === "Escape" && !modal.classList.contains('hidden')) closeModal();
+        });
+
+        window.onload = renderMenu;
+    </script>
+</body>
+</html>
